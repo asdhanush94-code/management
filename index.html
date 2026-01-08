@@ -1,0 +1,2095 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Variety Photo House – Studio Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Variety Photo House – Studio Management System. Modern, responsive, animated management dashboard for professional photo studios."
+    />
+    <style>
+/* =========================
+   GLOBAL THEME
+   ========================= */
+:root {
+  --bg-main: radial-gradient(circle at top left, #3e2672 0, #050216 45%, #02000a 100%);
+  --surface: rgba(18, 8, 44, 0.85);
+  --surface-soft: rgba(17, 8, 40, 0.7);
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --primary: #7b5cff;
+  --primary-strong: #5b32ff;
+  --primary-soft: #b19cff;
+  --accent: #ff7fd1;
+  --text-main: #f9f5ff;
+  --text-soft: #bcb3df;
+  --danger: #ff7373;
+  --warning: #ffcc70;
+  --success: #31d17c;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 24px 55px rgba(35, 34, 34, 0.55);
+  --shadow-subtle: 0 16px 40px rgba(18, 18, 18, 0.45);
+  --duration-fast: 150ms;
+  --duration-med: 230ms;
+  --timing-soft: cubic-bezier(0.19, 1, 0.22, 1);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+*,*::before,*::after { box-sizing: border-box; }
+html,body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-main);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+}
+button,input,select { font-family: inherit; }
+.vh-shell { min-height: 100vh; position: relative; }
+.vh-shell--hidden { display: none; }
+.glass-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.12), transparent) 0 0 / 150% 150% no-repeat, linear-gradient(135deg, rgba(123, 92, 255, 0.2), rgba(255, 127, 209, 0.12));
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: var(--shadow-soft);
+}
+.fade-slide-in { animation: fade-slide-in 420ms var(--timing-soft) 1; }
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.hidden-mobile { display: none; }
+@media (min-width: 720px) { .hidden-mobile { display: inline-flex; } }
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04));
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.badge-pill__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #31d17c, #a1ffce);
+  box-shadow: 0 0 0 4px rgba(49, 209, 124, 0.3);
+}
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent);
+}
+.tag-chip--accent {
+  border-color: rgba(255, 127, 209, 0.7);
+  color: #ffe3f4;
+  background: radial-gradient(circle at top left, rgba(255, 127, 209, 0.5), transparent);
+}
+.layout-stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.layout-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.page-title {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.5rem, 1.1rem + 0.8vw, 1.9rem);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.page-subtitle { margin: 0; color: var(--text-soft); font-size: 0.9rem; }
+.page-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.page-section-title {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.page-section-header__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+.grid-two { display: grid; gap: 1.5rem; }
+@media (min-width: 960px) { .grid-two { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.scroll-y-soft {
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
+}
+.scroll-y-soft::-webkit-scrollbar { width: 6px; }
+.scroll-y-soft::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), transparent);
+  border-radius: 999px;
+}
+.frames-bg { position: fixed; inset: 0; overflow: hidden; z-index: -1; }
+.frames-bg__gradient {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at top left, rgba(144, 120, 255, 0.8), transparent 55%), radial-gradient(circle at bottom right, rgba(255, 132, 214, 0.8), transparent 45%);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+.frames-bg__noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.pexels.com/photos/7130490/pexels-photo-7130490.jpeg?auto=compress&cs=tinysrgb&w=1200");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  filter: grayscale(0.4) contrast(1.1);
+  mix-blend-mode: soft-light;
+}
+.frames-bg__orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(32px);
+  opacity: 0.8;
+  animation: float-orb 16s ease-in-out infinite alternate;
+}
+.frames-bg__orb--one {
+  width: 340px;
+  height: 340px;
+  top: 10%;
+  left: 5%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(177, 156, 255, 0.1));
+}
+.frames-bg__orb--two {
+  width: 290px;
+  height: 290px;
+  bottom: 4%;
+  right: 8%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98), rgba(255, 127, 209, 0.1));
+  animation-delay: -6s;
+}
+@keyframes float-orb {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(40px, -40px, 0) rotate(3deg); }
+}
+.frames-bg__cluster {
+  position: absolute;
+  display: flex;
+  gap: 1.2rem;
+  opacity: 0.9;
+}
+.frames-bg__cluster--left { left: 4%; bottom: 12%; }
+.frames-bg__cluster--right { right: 2%; top: 18%; }
+.frames-bg__frame {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04)), url("https://images.pexels.com/photos/1834399/pexels-photo-1834399.jpeg?auto=compress&cs=tinysrgb&w=1200") center/cover no-repeat;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  position: relative;
+  overflow: hidden;
+  animation: shuffle-frame 18s var(--timing-soft) infinite alternate;
+}
+.frames-bg__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(6, 3, 18, 0.1), rgba(123, 92, 255, 0.28), rgba(6, 3, 18, 0.55));
+  mix-blend-mode: soft-light;
+}
+.frames-bg__frame--tall { width: 110px; height: 210px; }
+.frames-bg__frame--wide {
+  width: 190px;
+  height: 120px;
+  animation-delay: -4s;
+  background-image: url("https://images.pexels.com/photos/1707823/pexels-photo-1707823.jpeg?auto=compress&cs=tinysrgb&w=1200");
+}
+.frames-bg__frame--square {
+  width: 130px;
+  height: 130px;
+  animation-delay: -9s;
+  background-image: url("https://images.pexels.com/photos/167832/pexels-photo-167832.jpeg?auto=compress&cs=tinysrgb&w=1200");
+}
+@keyframes shuffle-frame {
+  0% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { transform: translate3d(14px, -12px, 0) rotate(4deg); }
+  100% { transform: translate3d(-10px, 10px, 0) rotate(-2deg); }
+}
+.auth-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr);
+  min-height: 100vh;
+  padding: 1.8rem 1.4rem 2.2rem;
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    padding: 2.5rem 3.2rem 3rem;
+  }
+}
+.auth-shell__brand {
+  color: var(--text-main);
+  max-width: 540px;
+  padding-right: 1.2rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 960px) { .auth-shell__brand { margin-bottom: 0; } }
+.auth-shell__logo-slot {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  margin-bottom: 1.1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.2), transparent), rgba(4, 1, 18, 0.4);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.auth-shell__title {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.9rem, 1.4rem + 1.2vw, 2.4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.auth-shell__subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--text-soft);
+  max-width: 30rem;
+  font-size: 0.96rem;
+}
+.auth-shell__panel { padding: 1.6rem 1.4rem 1.6rem; }
+@media (min-width: 720px) { .auth-shell__panel { padding: 2rem 2rem 2.1rem; } }
+.field { display: block; }
+.field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.22rem;
+}
+.field__label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--text-soft);
+}
+.field__hint { font-size: 0.72rem; color: var(--text-soft); }
+.field__input-wrap { position: relative; }
+.field__input {
+  width: 100%;
+  padding: 0.78rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.16), transparent), rgba(4, 2, 23, 0.9);
+  color: var(--text-main);
+  outline: none;
+  font-size: 0.9rem;
+  transition: border-color var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out, background var(--duration-fast) ease-out;
+}
+.field__input::placeholder { color: rgba(255, 255, 255, 0.4); }
+.field__input:focus {
+  border-color: rgba(123, 92, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(123, 92, 255, 0.8), 0 0 0 8px rgba(123, 92, 255, 0.26);
+  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.2), transparent), rgba(4, 2, 23, 0.95);
+}
+.field__focus-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.check,.radio,.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+.check__input,.radio__input,.toggle__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.check__box {
+  width: 18px;
+  height: 18px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(3, 0, 22, 0.7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  transition: background var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out, transform var(--duration-fast) ease-out;
+}
+.check__tick {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(140deg, #e9ddff, #ffc8f0);
+  transform: scale(0);
+  transition: transform var(--duration-med) var(--timing-soft);
+}
+.check__input:checked + .check__box {
+  background: linear-gradient(135deg, #7b5cff, #ff7fd1);
+  border-color: transparent;
+  transform: translateY(1px) scale(0.98);
+}
+.check__input:checked + .check__box .check__tick { transform: scale(1); }
+.radio__outer {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.35);
+}
+.radio__inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e9ddff, #ffc8f0);
+  transform: scale(0);
+  transition: transform var(--duration-med) var(--timing-soft);
+}
+.radio__input:checked + .radio__outer .radio__inner { transform: scale(1); }
+.radio__label { font-size: 0.8rem; color: var(--text-soft); }
+.toggle__track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(19, 7, 53, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.55);
+  transition: background var(--duration-fast) ease-out;
+}
+.toggle__thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 20% 20%, #ffffff, #e2d6ff);
+  transform: translateX(0);
+  transition: transform var(--duration-med) var(--timing-soft), box-shadow var(--duration-fast) ease-out;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
+}
+.toggle__input:checked + .toggle__track { background: linear-gradient(135deg, #7b5cff, #ff7fd1); }
+.toggle__input:checked + .toggle__track .toggle__thumb {
+  transform: translateX(16px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.toggle__label { font-size: 0.8rem; color: var(--text-soft); }
+.btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  min-height: 40px;
+}
+.btn__bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #7b5cff, #ff7fd1);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.7);
+  transform-origin: center;
+  transition: transform 180ms ease-out, filter 180ms ease-out;
+}
+.btn__content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.6rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1b062f;
+  white-space: nowrap;
+}
+.btn--primary .btn__bg { background: linear-gradient(130deg, #e9ddff, #ffc8f0); }
+.btn--soft .btn__bg { background: linear-gradient(130deg, rgba(233, 221, 255, 0.82), rgba(255, 200, 240, 0.85)); }
+.btn--soft .btn__content { font-size: 0.84rem; }
+.btn:active .btn__bg { transform: scale(0.97) translateY(1px); filter: brightness(0.95); }
+.pill-toggle-group {
+  display: inline-flex;
+  padding: 0.18rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 2, 24, 0.9);
+}
+.pill-toggle {
+  position: relative;
+  border-radius: inherit;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 1rem;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pill-toggle__bg {
+  position: absolute;
+  inset: 0.1rem;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #e9ddff, #ffc8f0);
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.55);
+  z-index: -1;
+}
+.pill-toggle--active { color: #1b062f; }
+.login { display: flex; flex-direction: column; gap: 1.25rem; }
+.login__header { display: flex; flex-direction: column; gap: 0.3rem; }
+.login__title { margin: 0; font-size: 1.5rem; }
+.login__subtitle { margin: 0; color: var(--text-soft); font-size: 0.9rem; }
+.login__switcher { display: flex; flex-direction: column; gap: 0.4rem; }
+.login__switcher-help { margin: 0; font-size: 0.8rem; color: var(--text-soft); }
+.login__fields { display: flex; flex-direction: column; gap: 0.85rem; }
+.login__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.login__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-soft);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.login__footnote { margin-top: 0.6rem; }
+.sidebar {
+  position: fixed;
+  top: 0.9rem;
+  left: 0.8rem;
+  bottom: 0.9rem;
+  width: 250px;
+  padding: 1.4rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateX(0);
+  transition: transform var(--duration-med) var(--timing-soft);
+}
+.sidebar__top { display: flex; flex-direction: column; gap: 1.8rem; }
+.sidebar__brand { display: flex; align-items: center; gap: 0.75rem; }
+.sidebar__brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: radial-gradient(circle at top left, #e9ddff, #ffc8f0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.65);
+}
+.lens-outer {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(39, 10, 80, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lens-inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b5cff, #ff7fd1);
+}
+.sidebar__brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.sidebar__brand-sub {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.sidebar__brand-main {
+  font-size: 0.94rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.sidebar__nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.sidebar__nav-item {
+  position: relative;
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem 0.42rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  text-align: left;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+.sidebar__nav-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  transition: background var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out;
+}
+.sidebar__nav-item:hover { color: #ffffff; }
+.sidebar__nav-item--active {
+  background: linear-gradient(135deg, rgba(233, 221, 255, 0.35), rgba(255, 200, 240, 0.32));
+  color: #140429;
+}
+.sidebar__nav-item--active .sidebar__nav-indicator {
+  background: linear-gradient(135deg, #7b5cff, #ff7fd1);
+  box-shadow: 0 0 0 5px rgba(123, 92, 255, 0.26);
+}
+.sidebar__bottom { display: flex; flex-direction: column; gap: 0.75rem; }
+.sidebar__role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.3rem 0.9rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sidebar__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: none;
+  background: rgba(10, 1, 32, 0.9);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.sidebar__logout-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+@media (max-width: 960px) {
+  .sidebar {
+    left: 0.6rem;
+    top: 0.6rem;
+    bottom: auto;
+    width: 230px;
+    transform: translateX(-110%);
+    z-index: 20;
+  }
+  .sidebar--open { transform: translateX(0); }
+}
+.main-shell { padding: 0.9rem 0.9rem 1.6rem; margin-left: 0; }
+@media (min-width: 960px) { .main-shell { margin-left: 272px; } }
+.main-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.main-shell__menu-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(8, 1, 32, 0.9);
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+@media (min-width: 960px) { .main-shell__menu-btn { display: none; } }
+.main-shell__kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin: 0 0 0.15rem;
+}
+.main-shell__title {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.main-shell__header-meta { display: flex; align-items: center; }
+.main-shell__content { display: flex; flex-direction: column; gap: 1.4rem; }
+.view { display: none; }
+.view--active { display: block; }
+.card-hero { padding: 1.4rem 1.4rem 1.6rem; }
+@media (min-width: 960px) { .card-hero { padding: 1.6rem 1.8rem 1.8rem; } }
+.card-hero__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.3rem;
+  margin-bottom: 1.1rem;
+  align-items: flex-start;
+}
+.card-hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 720px) { .card-hero__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.metric {
+  padding: 0.7rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(4, 1, 23, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.metric--small { padding: 0.55rem 0.7rem; }
+.metric__label {
+  margin: 0 0 0.2rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.metric__value { margin: 0; font-size: 1.25rem; }
+.metric__meta { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--text-soft); }
+.card-summary { padding: 1.1rem 1.2rem 1.3rem; }
+.summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.summary-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(9, 4, 31, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.summary-list__title { margin: 0 0 0.16rem; font-size: 0.9rem; }
+.summary-list__meta { margin: 0; font-size: 0.78rem; color: var(--text-soft); }
+.card-chart { padding: 1rem 1.2rem 1.3rem; }
+.chart-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+.chart-shell__y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+.chart-shell__canvas { position: relative; min-height: 160px; }
+.chart-shell__grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 33%, 25% 100%;
+  opacity: 0.6;
+}
+.chart-shell__line,.chart-shell__line--secondary {
+  position: absolute;
+  inset: 14% 4% 18%;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  border-image: linear-gradient(135deg, #e9ddff, #ffc8f0) 1;
+  box-shadow: 0 12px 18px rgba(0, 0, 0, 0.6);
+  transform-origin: left center;
+  animation: pulse-line 6s ease-in-out infinite alternate;
+}
+.chart-shell__line--secondary {
+  inset: 34% 4% 36%;
+  border-image: linear-gradient(135deg, #7b5cff, #ff7fd1) 1;
+  opacity: 0.7;
+  animation-delay: -3s;
+}
+@keyframes pulse-line {
+  from { transform: scaleX(0.85); }
+  to { transform: scaleX(1); }
+}
+.chart-shell__x {
+  position: absolute;
+  inset: auto 4% 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+.card-workflow { padding: 1rem 1.2rem 1.3rem; }
+.workflow-item {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.6rem 0.75rem;
+  background: rgba(6, 1, 24, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.5rem;
+}
+.workflow-item__title { margin: 0; font-size: 0.9rem; }
+.workflow-item__meta { margin: 0; font-size: 0.78rem; color: var(--text-soft); }
+.chip-status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chip-status--success {
+  border-color: rgba(49, 209, 124, 0.8);
+  color: #c4ffdf;
+  background: radial-gradient(circle at top left, rgba(49, 209, 124, 0.4), transparent);
+}
+.chip-status--warning {
+  border-color: rgba(255, 204, 112, 0.9);
+  color: #fff0d0;
+  background: radial-gradient(circle at top left, rgba(255, 204, 112, 0.4), transparent);
+}
+.chip-status--danger {
+  border-color: rgba(255, 115, 115, 0.9);
+  color: #ffe0e0;
+  background: radial-gradient(circle at top left, rgba(255, 115, 115, 0.4), transparent);
+}
+.tasks-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.task-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.6rem 0.7rem;
+  background: rgba(6, 1, 26, 0.9);
+}
+.task-card__main { display: flex; flex-direction: column; gap: 0.18rem; }
+.task-card__title { margin: 0; font-size: 0.9rem; }
+.task-card__meta { margin: 0; font-size: 0.78rem; color: var(--text-soft); }
+.table-soft {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.table-soft th,.table-soft td { padding: 0.55rem 0.6rem; text-align: left; }
+.table-soft thead tr { background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent); }
+.table-soft thead th {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+.table-soft tbody tr:nth-child(2n) { background: radial-gradient(circle at left, rgba(255, 255, 255, 0.06), transparent); }
+.table-soft tbody tr:hover { background: radial-gradient(circle at left, rgba(255, 255, 255, 0.12), transparent); }
+.table-soft tfoot td {
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  font-weight: 600;
+}
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 0.7rem;
+}
+.reports-card { padding: 0.9rem 1rem 1rem; }
+.reports-card__title { margin: 0 0 0.3rem; font-size: 1rem; }
+.reports-card__desc { margin: 0 0 0.8rem; font-size: 0.85rem; color: var(--text-soft); }
+.toast-stack {
+  position: fixed;
+  right: 0.9rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  z-index: 50;
+}
+.toast {
+  min-width: 240px;
+  max-width: 320px;
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  gap: 0.75rem;
+  border-radius: 16px;
+  background: rgba(12, 3, 32, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  animation: toast-in 260ms var(--timing-soft);
+}
+.toast__accent {
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7b5cff, #ff7fd1);
+}
+.toast__body { flex: 1; }
+.toast__title { margin: 0 0 0.16rem; font-size: 0.86rem; }
+.toast__desc { margin: 0; font-size: 0.78rem; color: var(--text-soft); }
+.toast--success .toast__accent { background: linear-gradient(180deg, #31d17c, #a1ffce); }
+.toast--warning .toast__accent { background: linear-gradient(180deg, #ffcc70, #ffe4b0); }
+.toast--danger .toast__accent { background: linear-gradient(180deg, #ff7373, #ffc2c2); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN SHELL -->
+    <div class="vh-shell" id="login-shell">
+      <!-- Animated photo-frame background -->
+      <div class="frames-bg" aria-hidden="true">
+        <div class="frames-bg__gradient"></div>
+        <div class="frames-bg__noise"></div>
+        <div class="frames-bg__orb frames-bg__orb--one"></div>
+        <div class="frames-bg__orb frames-bg__orb--two"></div>
+        <div class="frames-bg__cluster frames-bg__cluster--left">
+          <div class="frames-bg__frame frames-bg__frame--tall"></div>
+          <div class="frames-bg__frame frames-bg__frame--wide"></div>
+          <div class="frames-bg__frame frames-bg__frame--square"></div>
+        </div>
+        <div class="frames-bg__cluster frames-bg__cluster--right">
+          <div class="frames-bg__frame frames-bg__frame--square"></div>
+          <div class="frames-bg__frame frames-bg__frame--tall"></div>
+          <div class="frames-bg__frame frames-bg__frame--wide"></div>
+        </div>
+      </div>
+
+      <main class="auth-shell">
+        <section class="auth-shell__brand">
+          <div class="auth-shell__logo-slot" aria-label="Variety Photo House logo"></div>
+          <div class="auth-shell__brand-text">
+            <span class="badge-pill">
+              <span class="badge-pill__dot"></span>
+              Studio Management
+            </span>
+            <h1 class="auth-shell__title">Variety Photo House</h1>
+            <p class="auth-shell__subtitle">
+              Premium, creative &amp; organised control centre for your photo studio.
+            </p>
+          </div>
+        </section>
+
+        <section class="auth-shell__panel glass-card fade-slide-in">
+          <form id="login-form" class="login">
+            <header class="login__header">
+              <h2 class="login__title">Welcome back</h2>
+              <p class="login__subtitle">
+                Sign in with your studio credentials to start your day.
+              </p>
+            </header>
+
+            <div class="login__switcher" aria-label="Login as">
+              <div class="pill-toggle-group" role="tablist">
+                <button
+                  type="button"
+                  id="role-admin-btn"
+                  class="pill-toggle pill-toggle--active"
+                  data-role="admin"
+                >
+                  <span class="pill-toggle__bg"></span>
+                  Admin
+                </button>
+                <button
+                  type="button"
+                  id="role-staff-btn"
+                  class="pill-toggle"
+                  data-role="staff"
+                >
+                  Staff
+                </button>
+              </div>
+              <p class="login__switcher-help">
+                Admin creates all user IDs &amp; passwords. Staff can request changes from
+                dashboard.
+              </p>
+            </div>
+
+            <div class="login__fields">
+              <label class="field">
+                <div class="field__label-row">
+                  <span class="field__label">User ID</span>
+                </div>
+                <div class="field__input-wrap">
+                  <input
+                    class="field__input"
+                    type="text"
+                    name="userId"
+                    id="user-id"
+                    required
+                    autocomplete="off"
+                  />
+                  <span class="field__focus-ring"></span>
+                </div>
+              </label>
+
+              <label class="field">
+                <div class="field__label-row">
+                  <span class="field__label">Password</span>
+                  <span class="field__hint">Managed &amp; approved by admin</span>
+                </div>
+                <div class="field__input-wrap">
+                  <input
+                    class="field__input"
+                    type="password"
+                    name="password"
+                    id="password"
+                    required
+                  />
+                  <span class="field__focus-ring"></span>
+                </div>
+              </label>
+            </div>
+
+            <div class="login__options">
+              <label class="toggle">
+                <input class="toggle__input" type="checkbox" id="stay-signed-in" />
+                <span class="toggle__track">
+                  <span class="toggle__thumb"></span>
+                </span>
+                <span class="toggle__label">Keep me signed in for today</span>
+              </label>
+
+              <button
+                type="button"
+                id="password-help"
+                class="login__link"
+                data-toast="Password change request"
+              >
+                Need password change?
+              </button>
+            </div>
+
+            <button class="btn btn--primary" type="submit">
+              <span class="btn__bg"></span>
+              <span class="btn__content">Continue to studio</span>
+            </button>
+
+            <footer class="login__footnote">
+              <span class="tag-chip">
+                Secured role-based access • Designed for photo studios
+              </span>
+            </footer>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- DASHBOARD SHELL -->
+    <div class="vh-shell vh-shell--hidden" id="app-shell">
+      <aside class="sidebar glass-card" id="sidebar">
+        <div class="sidebar__top">
+          <div class="sidebar__brand">
+            <div class="sidebar__brand-icon">
+              <!-- simple lens icon --> 
+              <span class="lens-outer">
+                <span class="lens-inner"></span>
+              </span>
+            </div>
+            <div class="sidebar__brand-text">
+              <span class="sidebar__brand-sub">Variety</span>
+              <span class="sidebar__brand-main">Photo House</span>
+            </div>
+          </div>
+
+          <nav class="sidebar__nav" id="sidebar-nav">
+            <button class="sidebar__nav-item" data-view="admin-dashboard" data-role="admin">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Admin Overview</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="staff-dashboard" data-role="staff">
+              <span class="sidebar__nav-indicator"></span>
+              <span>My Day</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="tasks" data-role="both">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Tasks</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="attendance" data-role="both">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Attendance &amp; Leave</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="billing" data-role="both">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Billing &amp; Sales</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="stock" data-role="admin">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Stock</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="staff-salary" data-role="admin">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Staff &amp; Salary</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="reports" data-role="admin">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Reports</span>
+            </button>
+            <button class="sidebar__nav-item" data-view="settings" data-role="both">
+              <span class="sidebar__nav-indicator"></span>
+              <span>Settings</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar__bottom">
+          <div class="sidebar__role-pill" id="role-pill">
+            <span class="badge-pill__dot"></span>
+            Admin Control
+          </div>
+          <button class="sidebar__logout" id="logout-btn">
+            <span class="sidebar__logout-icon">⟲</span>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="main-shell__header">
+          <button class="main-shell__menu-btn" id="menu-toggle" aria-label="Toggle menu">
+            ☰
+          </button>
+          <div>
+            <p class="main-shell__kicker">Studio Management System</p>
+            <h1 class="main-shell__title" id="view-title">Admin Overview</h1>
+          </div>
+          <div class="main-shell__header-meta">
+            <span class="tag-chip tag-chip--accent hidden-mobile">
+              Live • Everyday studio operations
+            </span>
+          </div>
+        </header>
+
+        <main class="main-shell__content">
+          <!-- ADMIN DASHBOARD -->
+          <section class="view view--active" id="view-admin-dashboard">
+            <div class="grid-two">
+              <section class="glass-card card-hero">
+                <div class="card-hero__header">
+                  <div>
+                    <h2 class="page-title">Admin control room</h2>
+                    <p class="page-subtitle">
+                      Overview of daily sales, staff activity, approvals &amp; stock health.
+                    </p>
+                  </div>
+                  <div class="layout-stack">
+                    <button class="btn btn--soft" id="create-schedule-btn">
+                      <span class="btn__bg"></span>
+                      <span class="btn__content">Create today&apos;s schedule</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card-hero__metrics">
+                  <article class="metric">
+                    <p class="metric__label">Today&apos;s sales</p>
+                    <p class="metric__value" id="metric-sales">₹ 74,820</p>
+                    <p class="metric__meta">Studio + Online • up 18% vs yesterday</p>
+                  </article>
+                  <article class="metric">
+                    <p class="metric__label">Pending tasks</p>
+                    <p class="metric__value" id="metric-tasks">9</p>
+                    <p class="metric__meta">4 high • 3 medium • 2 low</p>
+                  </article>
+                  <article class="metric">
+                    <p class="metric__label">Approvals waiting</p>
+                    <p class="metric__value" id="metric-approvals">5</p>
+                    <p class="metric__meta">Attendance, leave &amp; password</p>
+                  </article>
+                </div>
+              </section>
+
+              <section class="glass-card card-summary">
+                <header class="page-section-header">
+                  <p class="page-section-title">Live alerts</p>
+                  <div class="page-section-header__meta">
+                    <span class="chip-status chip-status--warning">Stock</span>
+                    <span class="chip-status chip-status--success">Staff online</span>
+                  </div>
+                </header>
+                <ul class="summary-list" id="alerts-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </section>
+
+              <section class="glass-card card-chart">
+                <header class="page-section-header">
+                  <p class="page-section-title">Sales timeline</p>
+                  <div class="page-section-header__meta">
+                    <span>Today • Studio + Online</span>
+                  </div>
+                </header>
+                <div class="chart-shell">
+                  <div class="chart-shell__y">
+                    <span>90k</span>
+                    <span>60k</span>
+                    <span>30k</span>
+                    <span>0</span>
+                  </div>
+                  <div class="chart-shell__canvas">
+                    <div class="chart-shell__grid"></div>
+                    <div class="chart-shell__line"></div>
+                    <div class="chart-shell__line chart-shell__line--secondary"></div>
+                    <div class="chart-shell__x">
+                      <span>10 AM</span>
+                      <span>1 PM</span>
+                      <span>4 PM</span>
+                      <span>7 PM</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="glass-card card-workflow">
+                <header class="page-section-header">
+                  <p class="page-section-title">Today&apos;s workflow</p>
+                  <div class="page-section-header__meta">
+                    <span>Studio opening • 9:00 AM</span>
+                  </div>
+                </header>
+                <div class="scroll-y-soft" id="workflow-list">
+                  <!-- Populated by JS -->
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- STAFF DASHBOARD -->
+          <section class="view" id="view-staff-dashboard">
+            <section class="glass-card card-hero card-hero--compact">
+              <header class="card-hero__header">
+                <div>
+                  <h2 class="page-title">My day at the studio</h2>
+                  <p class="page-subtitle" id="staff-greeting">
+                    Personal schedule, tasks &amp; attendance in one place.
+                  </p>
+                </div>
+              </header>
+
+              <div class="card-hero__metrics">
+                <article class="metric metric--small">
+                  <p class="metric__label">Today&apos;s tasks</p>
+                  <p class="metric__value" id="staff-task-count">5</p>
+                  <p class="metric__meta">Tap to mark as done</p>
+                </article>
+                <article class="metric metric--small">
+                  <p class="metric__label">Hours planned</p>
+                  <p class="metric__value">8h</p>
+                  <p class="metric__meta">Including night shift allowance</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="glass-card">
+              <header class="page-section-header">
+                <p class="page-section-title">Today&apos;s tasks</p>
+                <div class="page-section-header__meta">
+                  <span id="staff-task-progress-label">0% complete</span>
+                </div>
+              </header>
+              <div class="tasks-list" id="staff-task-list">
+                <!-- Filled by JS -->
+              </div>
+            </section>
+          </section>
+
+          <!-- TASK MANAGEMENT -->
+          <section class="view" id="view-tasks">
+            <div class="grid-two">
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Daily task assignment</p>
+                  <div class="page-section-header__meta">
+                    <span>Assign, reassign &amp; prioritise</span>
+                  </div>
+                </header>
+                <table class="table-soft">
+                  <thead>
+                    <tr>
+                      <th>Staff</th>
+                      <th>Task</th>
+                      <th>Slot</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="task-table-body">
+                    <!-- JS injected rows -->
+                  </tbody>
+                </table>
+              </section>
+
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Quick add task</p>
+                </header>
+                <form class="layout-stack" id="task-form">
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Staff name</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="task-staff" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Task title</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="task-title" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Time slot</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="task-slot" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+
+                  <div class="layout-inline">
+                    <span class="field__label">Priority:</span>
+                    <label class="radio">
+                      <input
+                        class="radio__input"
+                        type="radio"
+                        name="priority"
+                        value="High"
+                        checked
+                      />
+                      <span class="radio__outer">
+                        <span class="radio__inner"></span>
+                      </span>
+                      <span class="radio__label">High</span>
+                    </label>
+                    <label class="radio">
+                      <input class="radio__input" type="radio" name="priority" value="Medium" />
+                      <span class="radio__outer">
+                        <span class="radio__inner"></span>
+                      </span>
+                      <span class="radio__label">Medium</span>
+                    </label>
+                    <label class="radio">
+                      <input class="radio__input" type="radio" name="priority" value="Low" />
+                      <span class="radio__outer">
+                        <span class="radio__inner"></span>
+                      </span>
+                      <span class="radio__label">Low</span>
+                    </label>
+                  </div>
+
+                  <button class="btn btn--primary" type="submit">
+                    <span class="btn__bg"></span>
+                    <span class="btn__content">Add task</span>
+                  </button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <!-- ATTENDANCE & LEAVE -->
+          <section class="view" id="view-attendance">
+            <div class="grid-two">
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Attendance requests</p>
+                </header>
+                <table class="table-soft" id="attendance-table">
+                  <thead>
+                    <tr>
+                      <th>Staff</th>
+                      <th>Date</th>
+                      <th>Reason</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- JS rows -->
+                  </tbody>
+                </table>
+              </section>
+
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Leave request</p>
+                </header>
+                <form class="layout-stack" id="leave-form">
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">From date</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="date" id="leave-from" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">To date</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="date" id="leave-to" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Reason</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="leave-reason" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <button class="btn btn--primary" type="submit">
+                    <span class="btn__bg"></span>
+                    <span class="btn__content">Submit leave request</span>
+                  </button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <!-- STOCK -->
+          <section class="view" id="view-stock">
+            <div class="grid-two">
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Stock overview</p>
+                </header>
+                <table class="table-soft" id="stock-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Offline</th>
+                      <th>Online</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- JS -->
+                  </tbody>
+                </table>
+              </section>
+
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Stock entry</p>
+                </header>
+                <form class="layout-stack" id="stock-form">
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Product name</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="stock-name" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Category</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="stock-category" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Offline qty</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="number" id="stock-offline" min="0" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Online qty</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="number" id="stock-online" min="0" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <button class="btn btn--primary" type="submit">
+                    <span class="btn__bg"></span>
+                    <span class="btn__content">Add / Update stock</span>
+                  </button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <!-- BILLING & SALES -->
+          <section class="view" id="view-billing">
+            <div class="grid-two">
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">New bill</p>
+                </header>
+                <form class="layout-stack" id="billing-form">
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Product / Service</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="bill-product" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Category</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="text" id="bill-category" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Quantity</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="number" id="bill-qty" min="1" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <div class="field__label-row">
+                      <span class="field__label">Amount (₹)</span>
+                    </div>
+                    <div class="field__input-wrap">
+                      <input class="field__input" type="number" id="bill-amount" min="0" required />
+                      <span class="field__focus-ring"></span>
+                    </div>
+                  </label>
+
+                  <div class="layout-inline">
+                    <span class="field__label">Type:</span>
+                    <label class="radio">
+                      <input
+                        class="radio__input"
+                        type="radio"
+                        name="bill-type"
+                        value="Offline"
+                        checked
+                      />
+                      <span class="radio__outer">
+                        <span class="radio__inner"></span>
+                      </span>
+                      <span class="radio__label">Offline</span>
+                    </label>
+                    <label class="radio">
+                      <input class="radio__input" type="radio" name="bill-type" value="Online" />
+                      <span class="radio__outer">
+                        <span class="radio__inner"></span>
+                      </span>
+                      <span class="radio__label">Online</span>
+                    </label>
+                  </div>
+
+                  <button class="btn btn--primary" type="submit">
+                    <span class="btn__bg"></span>
+                    <span class="btn__content">Generate bill</span>
+                  </button>
+                </form>
+              </section>
+
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Today&apos;s sales summary</p>
+                </header>
+                <table class="table-soft" id="sales-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Type</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- JS -->
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="4">Total</td>
+                      <td id="sales-total">₹ 0</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </section>
+            </div>
+          </section>
+
+          <!-- STAFF & SALARY -->
+          <section class="view" id="view-staff-salary">
+            <div class="grid-two">
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Staff profiles</p>
+                </header>
+                <table class="table-soft" id="staff-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th>Base</th>
+                      <th>Night</th>
+                      <th>Extra</th>
+                      <th>Month total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- JS -->
+                  </tbody>
+                </table>
+              </section>
+
+              <section class="glass-card">
+                <header class="page-section-header">
+                  <p class="page-section-title">Salary breakdown</p>
+                </header>
+                <div class="layout-stack" id="salary-summary">
+                  <!-- JS -->
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- REPORTS -->
+          <section class="view" id="view-reports">
+            <section class="glass-card">
+              <header class="page-section-header">
+                <p class="page-section-title">Reports &amp; export</p>
+              </header>
+              <div class="layout-stack">
+                <p class="page-subtitle">
+                  Generate printable PDF-style views of sales reports and staff salary
+                  sheets. This static prototype shows how the layout will look.
+                </p>
+                <div class="reports-grid">
+                  <article class="glass-card reports-card">
+                    <h3 class="reports-card__title">Sales report – today</h3>
+                    <p class="reports-card__desc">
+                      Clean, column-aligned layout optimised for A4 print &amp; export.
+                    </p>
+                    <button class="btn btn--soft" type="button">
+                      <span class="btn__bg"></span>
+                      <span class="btn__content">View printable mock</span>
+                    </button>
+                  </article>
+                  <article class="glass-card reports-card">
+                    <h3 class="reports-card__title">Staff salary sheet</h3>
+                    <p class="reports-card__desc">
+                      Individual breakdown per staff with allowances and approvals.
+                    </p>
+                    <button class="btn btn--soft" type="button">
+                      <span class="btn__bg"></span>
+                      <span class="btn__content">View salary layout</span>
+                    </button>
+                  </article>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- SETTINGS -->
+          <section class="view" id="view-settings">
+            <section class="glass-card">
+              <header class="page-section-header">
+                <p class="page-section-title">Settings</p>
+              </header>
+              <div class="layout-stack">
+                <p class="page-subtitle">
+                  Future-ready area to configure studio name, logo, working hours, leave
+                  quota and more.
+                </p>
+                <label class="toggle">
+                  <input class="toggle__input" type="checkbox" checked />
+                  <span class="toggle__track">
+                    <span class="toggle__thumb"></span>
+                  </span>
+                  <span class="toggle__label">Use creative violet theme</span>
+                </label>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- TOAST STACK -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+// Simple in-memory UI state for demo purposes only
+const state = {
+  role: "admin",
+  alerts: [
+    { title: "Low stock • 10x12 classic frame", meta: "Offline store • Remaining: 6 units", action: "Allocate" },
+    { title: "Leave request • S. Karthik", meta: "Studio assistant • Today, 2pm – 8pm", action: "Review" },
+    { title: "Password change request • Staff ID VPH23", meta: "Requested via dashboard – 12 min ago", action: "Respond" }
+  ],
+  workflow: [
+    { title: "Morning passport session", meta: "Assigned to • R. Meera • 9:00–11:00 AM", status: "In progress", tone: "success" },
+    { title: "Wedding album proofing", meta: "Assigned to • Studio edit team", status: "Due today", tone: "warning" },
+    { title: "Online order packing & dispatch", meta: "Frames, prints & gifts", status: "Delay risk", tone: "danger" }
+  ],
+  staffTasks: [
+    { id: 1, title: "Edit outdoor pre-wedding shoot", slot: "10:00–12:00", done: false },
+    { id: 2, title: "Studio passport photos – walk-ins", slot: "12:00–2:00", done: false },
+    { id: 3, title: "Album layout review – Sharma wedding", slot: "3:00–4:30", done: false },
+    { id: 4, title: "Online orders – packing & handover", slot: "5:00–6:00", done: false },
+    { id: 5, title: "Night shift studio closing checklist", slot: "8:00–9:00", done: false }
+  ],
+  tasks: [
+    { staff: "R. Meera", task: "Passport photo session", slot: "9:00–11:00", priority: "High", status: "In progress" },
+    { staff: "S. Karthik", task: "Frame packing & dispatch", slot: "11:00–2:00", priority: "Medium", status: "Pending" }
+  ],
+  attendance: [
+    { staff: "K. Manoj", date: "2026-01-07", reason: "Family medical appointment", status: "Pending" }
+  ],
+  stock: [
+    { name: "10x12 Classic Frame", category: "Photo frames", offline: 6, online: 12 },
+    { name: "6x4 Glossy Prints", category: "Photo prints", offline: 200, online: 350 }
+  ],
+  sales: [],
+  staff: [
+    { name: "R. Meera", role: "Senior editor", base: 28000, night: 2500, extra: 1800 },
+    { name: "S. Karthik", role: "Studio assistant", base: 22000, night: 3200, extra: 900 }
+  ]
+};
+function formatCurrency(value) { return "₹ " + value.toLocaleString("en-IN"); }
+function showToast({ title, description, tone = "info" }) {
+  const stack = document.getElementById("toast-stack");
+  if (!stack) return;
+  const toast = document.createElement("div");
+  toast.className = `toast glass-card toast--${tone}`;
+  toast.innerHTML = `
+    <div class="toast__accent"></div>
+    <div class="toast__body">
+      <p class="toast__title">${title}</p>
+      ${description ? `<p class="toast__desc">${description}</p>` : ""}
+    </div>
+  `;
+  stack.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translate3d(0, 8px, 0)";
+    setTimeout(() => toast.remove(), 220);
+  }, 3200);
+}
+function switchRole(role) {
+  state.role = role;
+  const adminBtn = document.getElementById("role-admin-btn");
+  const staffBtn = document.getElementById("role-staff-btn");
+  [adminBtn, staffBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.classList.remove("pill-toggle--active");
+    const bg = btn.querySelector(".pill-toggle__bg");
+    if (bg) bg.remove();
+  });
+  const activeBtn = role === "admin" ? adminBtn : staffBtn;
+  if (activeBtn) {
+    activeBtn.classList.add("pill-toggle--active");
+    const bg = document.createElement("span");
+    bg.className = "pill-toggle__bg";
+    activeBtn.prepend(bg);
+  }
+}
+function setLoggedIn(role) {
+  state.role = role;
+  document.getElementById("login-shell").classList.add("vh-shell--hidden");
+  document.getElementById("app-shell").classList.remove("vh-shell--hidden");
+  const rolePill = document.getElementById("role-pill");
+  if (rolePill) {
+    rolePill.textContent = role === "admin" ? "Admin Control" : "Staff Workspace";
+  }
+  const defaultView = role === "admin" ? "admin-dashboard" : "staff-dashboard";
+  setActiveView(defaultView);
+  showToast({
+    title: `Logged in as ${role === "admin" ? "Admin" : "Staff"}`,
+    description: "This is a front-end prototype. Backend auth will plug into this flow.",
+    tone: "success"
+  });
+}
+function setLoggedOut() {
+  document.getElementById("app-shell").classList.add("vh-shell--hidden");
+  document.getElementById("login-shell").classList.remove("vh-shell--hidden");
+}
+function setActiveView(viewKey) {
+  const views = document.querySelectorAll(".view");
+  views.forEach((v) => v.classList.remove("view--active"));
+  const active = document.getElementById(`view-${viewKey}`);
+  if (active) active.classList.add("view--active");
+  const title = document.getElementById("view-title");
+  const titleMap = {
+    "admin-dashboard": "Admin Overview",
+    "staff-dashboard": "My Day",
+    tasks: "Tasks",
+    attendance: "Attendance & Leave",
+    stock: "Stock",
+    billing: "Billing & Sales",
+    "staff-salary": "Staff & Salary",
+    reports: "Reports",
+    settings: "Settings"
+  };
+  if (title) title.textContent = titleMap[viewKey] || "Overview";
+}
+function renderAlerts() {
+  const list = document.getElementById("alerts-list");
+  if (!list) return;
+  list.innerHTML = "";
+  state.alerts.forEach((alert) => {
+    const li = document.createElement("li");
+    li.className = "summary-list__item";
+    li.innerHTML = `
+      <div>
+        <p class="summary-list__title">${alert.title}</p>
+        <p class="summary-list__meta">${alert.meta}</p>
+      </div>
+      <button class="btn btn--soft" type="button">
+        <span class="btn__bg"></span>
+        <span class="btn__content">${alert.action}</span>
+      </button>
+    `;
+    list.appendChild(li);
+  });
+}
+function renderWorkflow() {
+  const container = document.getElementById("workflow-list");
+  if (!container) return;
+  container.innerHTML = "";
+  state.workflow.forEach((item) => {
+    const div = document.createElement("div");
+    div.className = "workflow-item";
+    const chipClass = item.tone === "success" ? "chip-status chip-status--success" : item.tone === "warning" ? "chip-status chip-status--warning" : "chip-status chip-status--danger";
+    div.innerHTML = `
+      <p class="workflow-item__title">${item.title}</p>
+      <p class="workflow-item__meta">${item.meta}</p>
+      <span class="${chipClass}">${item.status}</span>
+    `;
+    container.appendChild(div);
+  });
+}
+function renderStaffTasks() {
+  const list = document.getElementById("staff-task-list");
+  const label = document.getElementById("staff-task-progress-label");
+  const countEl = document.getElementById("staff-task-count");
+  if (!list || !label || !countEl) return;
+  list.innerHTML = "";
+  let doneCount = 0;
+  state.staffTasks.forEach((t) => {
+    if (t.done) doneCount++;
+    const row = document.createElement("div");
+    row.className = "task-card";
+    row.innerHTML = `
+      <div class="task-card__main">
+        <p class="task-card__title">${t.title}</p>
+        <p class="task-card__meta">${t.slot}</p>
+      </div>
+      <label class="check">
+        <input class="check__input" type="checkbox" ${t.done ? "checked" : ""} data-task-id="${t.id}" />
+        <span class="check__box"><span class="check__tick"></span></span>
+      </label>
+    `;
+    list.appendChild(row);
+  });
+  const total = state.staffTasks.length || 1;
+  const pct = Math.round((doneCount / total) * 100);
+  label.textContent = `${pct}% complete`;
+  countEl.textContent = String(total);
+  list.querySelectorAll(".check__input").forEach((input) => {
+    input.addEventListener("change", (e) => {
+      const id = Number(e.target.getAttribute("data-task-id"));
+      const task = state.staffTasks.find((t) => t.id === id);
+      if (task) {
+        task.done = e.target.checked;
+        renderStaffTasks();
+      }
+    });
+  });
+}
+function renderTaskTable() {
+  const body = document.getElementById("task-table-body");
+  if (!body) return;
+  body.innerHTML = "";
+  state.tasks.forEach((t) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${t.staff}</td>
+      <td>${t.task}</td>
+      <td>${t.slot}</td>
+      <td>${t.priority}</td>
+      <td>${t.status}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+function renderAttendance() {
+  const body = document.querySelector("#attendance-table tbody");
+  if (!body) return;
+  body.innerHTML = "";
+  state.attendance.forEach((a) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${a.staff}</td>
+      <td>${a.date}</td>
+      <td>${a.reason}</td>
+      <td>${a.status}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+function renderStock() {
+  const body = document.querySelector("#stock-table tbody");
+  if (!body) return;
+  body.innerHTML = "";
+  state.stock.forEach((s) => {
+    const total = s.offline + s.online;
+    const status = total <= 10 ? '<span class="chip-status chip-status--danger">Low</span>' : '<span class="chip-status chip-status--success">OK</span>';
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td>${s.category}</td>
+      <td>${s.offline}</td>
+      <td>${s.online}</td>
+      <td>${status}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+function renderSales() {
+  const body = document.querySelector("#sales-table tbody");
+  const totalEl = document.getElementById("sales-total");
+  if (!body || !totalEl) return;
+  body.innerHTML = "";
+  let total = 0;
+  state.sales.forEach((s) => {
+    total += s.amount;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.time}</td>
+      <td>${s.product}</td>
+      <td>${s.qty}</td>
+      <td>${s.type}</td>
+      <td>${formatCurrency(s.amount)}</td>
+    `;
+    body.appendChild(tr);
+  });
+  totalEl.textContent = formatCurrency(total);
+}
+function renderStaffSalary() {
+  const body = document.querySelector("#staff-table tbody");
+  const summary = document.getElementById("salary-summary");
+  if (!body || !summary) return;
+  body.innerHTML = "";
+  summary.innerHTML = "";
+  state.staff.forEach((s) => {
+    const total = s.base + s.night + s.extra;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td>${s.role}</td>
+      <td>${formatCurrency(s.base)}</td>
+      <td>${formatCurrency(s.night)}</td>
+      <td>${formatCurrency(s.extra)}</td>
+      <td>${formatCurrency(total)}</td>
+    `;
+    body.appendChild(tr);
+    const card = document.createElement("div");
+    card.className = "metric";
+    card.innerHTML = `
+      <p class="metric__label">${s.name}</p>
+      <p class="metric__value">${formatCurrency(total)}</p>
+      <p class="metric__meta">
+        Base ${formatCurrency(s.base)} • Night ${formatCurrency(s.night)} • Extra ${formatCurrency(s.extra)}
+      </p>
+    `;
+    summary.appendChild(card);
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("role-admin-btn").addEventListener("click", () => switchRole("admin"));
+  document.getElementById("role-staff-btn").addEventListener("click", () => switchRole("staff"));
+  document.getElementById("login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const role = state.role;
+    setLoggedIn(role);
+  });
+  document.getElementById("password-help").addEventListener("click", () => {
+    showToast({
+      title: "Password change request",
+      description: "Staff can request password changes from their dashboard. Admin can approve with remarks.",
+      tone: "info"
+    });
+  });
+  document.querySelectorAll("#sidebar-nav .sidebar__nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const roleAttr = btn.getAttribute("data-role");
+      if (roleAttr !== "both" && roleAttr !== state.role) {
+        showToast({
+          title: "Admin-only area",
+          description: "This section is only visible to admin users.",
+          tone: "warning"
+        });
+        return;
+      }
+      const key = btn.getAttribute("data-view");
+      setActiveView(key);
+      document.querySelectorAll("#sidebar-nav .sidebar__nav-item").forEach((b) => b.classList.remove("sidebar__nav-item--active"));
+      btn.classList.add("sidebar__nav-item--active");
+    });
+  });
+  document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("sidebar--open");
+  });
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    setLoggedOut();
+    showToast({
+      title: "Logged out",
+      description: "You can sign in again anytime.",
+      tone: "info"
+    });
+  });
+  const scheduleBtn = document.getElementById("create-schedule-btn");
+  if (scheduleBtn) {
+    scheduleBtn.addEventListener("click", () => {
+      showToast({
+        title: "Schedule template ready",
+        description: "In production this will open a guided flow to assign tasks & slots to each staff.",
+        tone: "success"
+      });
+    });
+  }
+  document.getElementById("task-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const staff = document.getElementById("task-staff").value;
+    const title = document.getElementById("task-title").value;
+    const slot = document.getElementById("task-slot").value;
+    const priority = document.querySelector('input[name="priority"]:checked').value;
+    state.tasks.push({ staff, task: title, slot, priority, status: "Pending" });
+    renderTaskTable();
+    showToast({
+      title: "Task added",
+      description: `Assigned to ${staff} (${priority} priority).`,
+      tone: "success"
+    });
+    e.target.reset();
+  });
+  document.getElementById("leave-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const from = document.getElementById("leave-from").value;
+    const reason = document.getElementById("leave-reason").value;
+    state.attendance.push({ staff: "Current staff", date: from, reason, status: "Pending" });
+    renderAttendance();
+    showToast({
+      title: "Leave request submitted",
+      description: "Admin will review and respond with remarks.",
+      tone: "success"
+    });
+    e.target.reset();
+  });
+  document.getElementById("stock-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("stock-name").value;
+    const category = document.getElementById("stock-category").value;
+    const offline = Number(document.getElementById("stock-offline").value || 0);
+    const online = Number(document.getElementById("stock-online").value || 0);
+    const existing = state.stock.find((s) => s.name === name);
+    if (existing) {
+      existing.category = category;
+      existing.offline = offline;
+      existing.online = online;
+    } else {
+      state.stock.push({ name, category, offline, online });
+    }
+    renderStock();
+    showToast({
+      title: "Stock updated",
+      description: `${name} synced across offline & online.`,
+      tone: "success"
+    });
+    e.target.reset();
+  });
+  document.getElementById("billing-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const product = document.getElementById("bill-product").value;
+    const category = document.getElementById("bill-category").value;
+    const qty = Number(document.getElementById("bill-qty").value || 1);
+    const amount = Number(document.getElementById("bill-amount").value || 0);
+    const type = document.querySelector('input[name="bill-type"]:checked').value;
+    const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    state.sales.push({ time, product: `${product} (${category})`, qty, type, amount });
+    renderSales();
+    showToast({
+      title: "Bill recorded",
+      description: `${type} sale added to today's summary.`,
+      tone: "success"
+    });
+    e.target.reset();
+  });
+  renderAlerts();
+  renderWorkflow();
+  renderStaffTasks();
+  renderTaskTable();
+  renderAttendance();
+  renderStock();
+  renderSales();
+  renderStaffSalary();
+});
+    </script>
+  </body>
+</html>
+
